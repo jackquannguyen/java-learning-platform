@@ -9,6 +9,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.time.Instant;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @RestControllerAdvice
@@ -26,11 +28,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        Map<String, String> validationErrors = new HashMap<>();
+        Map<String, List<String>> validationErrors = new HashMap<>();
+
         ex.getBindingResult().getFieldErrors().forEach((err) -> {
             String fieldName = err.getField();
             String errorMessage = err.getDefaultMessage();
-            validationErrors.put(fieldName, errorMessage);
+            
+            if (!validationErrors.containsKey(fieldName)) {
+                validationErrors.put(fieldName, new ArrayList<>());
+            }
+            validationErrors.get(fieldName).add(errorMessage);
         });
 
         ErrorCode errCode = ErrorCode.VALIDATION_FAILED;
