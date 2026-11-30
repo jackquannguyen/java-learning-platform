@@ -6,17 +6,35 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
 import java.time.Instant;
+import java.util.Map;
+import java.util.HashMap;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @RestControllerAdvice
-@Builder
-public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+public class GlobalExceptionHandler {
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(AppException ex, HttpServletRequest request) {
         ErrorCode errCode = ex.getErrorCode();
         ErrorResponse errResponse = new ErrorResponse(errCode.getCode(), errCode.getMessage(), Instant.now(),
-                request.getRequestURI());
+                request.getRequestURI(), new HashMap<>());
+
+        return ResponseEntity
+                .status(errCode.getHttpStatus())
+                .body(errResponse);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        Map<String, String> validationErrors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach((err) -> {
+            String fieldName = err.getField();
+            String errorMessage = err.getDefaultMessage();
+            validationErrors.put(fieldName, errorMessage);
+        });
+
+        ErrorCode errCode = ErrorCode.VALIDATION_FAILED;
+        ErrorResponse errResponse = new ErrorResponse(errCode.getCode(), errCode.getMessage(), Instant.now(), request.getRequestURI(), validationErrors);
 
         return ResponseEntity
                 .status(errCode.getHttpStatus())

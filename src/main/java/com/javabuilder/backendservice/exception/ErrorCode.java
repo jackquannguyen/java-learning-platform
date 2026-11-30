@@ -20,7 +20,11 @@ public enum ErrorCode {
 
     // Authentication
     USER_NOT_AUTHENTICATED("USER_NOT_AUTHENTICATED", "User not authenticated", HttpStatus.UNAUTHORIZED),
-    TOKEN_GENERATE_FAILED("TOKEN_GENERATE_FAILED", "Failed to generate token", HttpStatus.INTERNAL_SERVER_ERROR);
+    TOKEN_GENERATE_FAILED("TOKEN_GENERATE_FAILED", "Failed to generate token", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    //ValidationException
+    VALIDATION_FAILED("VALIDATION_FAILED", "Validation failed", HttpStatus.BAD_REQUEST);
+
 
     private final String code;
     private final String message;
