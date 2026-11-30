@@ -7,6 +7,8 @@ import lombok.Setter;
 import java.util.Map;
 import java.util.HashMap;
 import java.time.Instant;
+import java.util.List;
+import java.util.ArrayList;
 
 @RequiredArgsConstructor
 @AllArgsConstructor
@@ -17,5 +19,5 @@ public class ErrorResponse {
     private String message;
     private Instant timestamp;
     private String path;
-    private Map<String, String> validationErrors;
+    private Map<String, List<String>> validationErrors;
 }
