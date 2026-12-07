@@ -1,8 +1,11 @@
 package com.javabuilder.backendservice.configuration;
 
+import com.javabuilder.backendservice.common.TokenStatus;
+import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -34,7 +37,7 @@ public class SecurityConfiguration {
     private String secretKey;
 
     private static final String[] WHITELIST = {
-            "/auth/register", "/swagger-ui/**", "/v3/api-docs/**", "/auth/login"
+            "/auth/register", "/swagger-ui/**", "/v3/api-docs/**", "/auth/login", "/auth/refresh"
     };
 
     @Bean

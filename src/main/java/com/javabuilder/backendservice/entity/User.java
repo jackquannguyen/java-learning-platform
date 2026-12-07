@@ -42,6 +42,14 @@ public class User implements UserDetails {
     @Builder.Default
     private Set<UserHasRole> userHasRoles = new HashSet<>();
 
+    public Set<String> getRoles() {
+        return this
+                .getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return userHasRoles

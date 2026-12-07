@@ -21,6 +21,9 @@ public enum ErrorCode {
     // Authentication
     USER_NOT_AUTHENTICATED("USER_NOT_AUTHENTICATED", "User not authenticated", HttpStatus.UNAUTHORIZED),
     TOKEN_GENERATE_FAILED("TOKEN_GENERATE_FAILED", "Failed to generate token", HttpStatus.INTERNAL_SERVER_ERROR),
+    INVALID_REFRESH_TOKEN("INVALID_REFRESH_TOKEN", "Invalid refresh token", HttpStatus.BAD_REQUEST),
+    INVALID_TOKEN("INVALID_TOKEN", "Invalid token", HttpStatus.UNAUTHORIZED),
+    TOKEN_EXPIRED("TOKEN_EXPIRED", "Token expired", HttpStatus.UNAUTHORIZED),
 
     //ValidationException
     VALIDATION_FAILED("VALIDATION_FAILED", "Validation failed", HttpStatus.BAD_REQUEST);
