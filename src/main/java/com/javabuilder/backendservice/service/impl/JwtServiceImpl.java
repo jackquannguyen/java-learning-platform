@@ -1,18 +1,26 @@
 package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.common.TokenStatus;
+import com.javabuilder.backendservice.dto.response.ApiResponse;
+import com.javabuilder.backendservice.dto.response.RefreshTokenResponse;
+import com.javabuilder.backendservice.entity.User;
 import com.javabuilder.backendservice.exception.AppException;
 import com.javabuilder.backendservice.exception.ErrorCode;
+import com.javabuilder.backendservice.repository.UserRepository;
 import com.javabuilder.backendservice.service.JwtService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Set;
@@ -21,7 +29,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 @Slf4j
 public class JwtServiceImpl implements JwtService {
-
+    private final UserRepository userRepository;
     @Value("${jwt.secret-key}")
     private String secretKey;
 
@@ -34,7 +42,7 @@ public class JwtServiceImpl implements JwtService {
         Date issueTimeVar = new Date();
         Date expirationTimeVar = Date.from(issueTimeVar
                 .toInstant()
-                .plus(30, ChronoUnit.MINUTES));
+                .plus(10, ChronoUnit.SECONDS));
         JWTClaimsSet payload = new JWTClaimsSet.Builder()
                 .subject(String.valueOf(userId))
                 .issueTime(issueTimeVar)
@@ -84,5 +92,35 @@ public class JwtServiceImpl implements JwtService {
         }
 
         return signedJWT.serialize();
+    }
+
+    @Override
+    public ApiResponse<RefreshTokenResponse> refreshToken(String refreshToken) throws JOSEException, ParseException {
+
+        SignedJWT signedJWT = SignedJWT.parse(refreshToken);
+        JWTClaimsSet claimSet = signedJWT.getJWTClaimsSet();
+        //Check type
+        if (!TokenStatus.REFRESH_TOKEN
+                .name()
+                .equals(claimSet.getClaim("typ"))) {
+            throw new AppException(ErrorCode.INVALID_TOKEN);
+        }
+        //Check expiration time
+        Date expirationTime = claimSet.getExpirationTime();
+        if (expirationTime == null || expirationTime.before(new Date())) {
+            throw new AppException(ErrorCode.TOKEN_EXPIRED);
+        }
+        //Check signature
+        JWSVerifier verifier = new MACVerifier(secretKey.getBytes(StandardCharsets.UTF_8));
+        if (!signedJWT.verify(verifier)) {
+            throw new AppException(ErrorCode.INVALID_TOKEN);
+        }
+
+        Long userId = Long.valueOf(claimSet.getSubject());
+        String accessToken = generateAccessToken(userId, userRepository.findRolesByUserId(userId));
+        return new ApiResponse<>("success", "Refresh Token success", RefreshTokenResponse
+                .builder()
+                .accessToken(accessToken)
+                .build());
     }
 }

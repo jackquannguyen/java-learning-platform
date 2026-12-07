@@ -1,15 +1,16 @@
 package com.javabuilder.backendservice.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.Builder;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
 import java.time.Instant;
 import java.util.Map;
 import java.util.HashMap;
+
 import org.springframework.web.bind.MethodArgumentNotValidException;
+
 import java.util.List;
 import java.util.ArrayList;
 
@@ -27,22 +28,29 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
+    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex,
+                                                                   HttpServletRequest request) {
         Map<String, List<String>> validationErrors = new HashMap<>();
-        
-        ex.getBindingResult().getFieldErrors().forEach(err -> {
-            String fieldName = err.getField();
-            String errorMessage = err.getDefaultMessage();
 
-            if (!validationErrors.containsKey(fieldName)) {
-                validationErrors.put(fieldName, new ArrayList<>());
-            }
+        ex
+                .getBindingResult()
+                .getFieldErrors()
+                .forEach(err -> {
+                    String fieldName = err.getField();
+                    String errorMessage = err.getDefaultMessage();
 
-            validationErrors.get(fieldName).add(errorMessage);
-        });
+                    if (!validationErrors.containsKey(fieldName)) {
+                        validationErrors.put(fieldName, new ArrayList<>());
+                    }
+
+                    validationErrors
+                            .get(fieldName)
+                            .add(errorMessage);
+                });
 
         ErrorCode errCode = ErrorCode.VALIDATION_FAILED;
-        ErrorResponse errResponse = new ErrorResponse(errCode.getCode(), errCode.getMessage(), Instant.now(), request.getRequestURI(), validationErrors);
+        ErrorResponse errResponse = new ErrorResponse(errCode.getCode(), errCode.getMessage(), Instant.now(),
+                request.getRequestURI(), validationErrors);
 
         return ResponseEntity
                 .status(errCode.getHttpStatus())
