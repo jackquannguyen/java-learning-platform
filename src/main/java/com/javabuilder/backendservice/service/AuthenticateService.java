@@ -9,5 +9,5 @@ import com.nimbusds.jose.JOSEException;
 import java.text.ParseException;
 
 public interface AuthenticateService {
-    ApiResponse<AuthenticateResponse> authenticate(AuthenticateRequest request) throws JOSEException;
+    ApiResponse<AuthenticateResponse> authenticate(AuthenticateRequest request) throws JOSEException, ParseException;
 }

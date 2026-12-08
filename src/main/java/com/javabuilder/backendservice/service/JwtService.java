@@ -17,4 +17,5 @@ public interface JwtService {
 
     ApiResponse<RefreshTokenResponse> refreshToken(String refreshToken) throws JOSEException, ParseException;
 
+    ApiResponse<Void> performLogout(String refreshToken);
 }

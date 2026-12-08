@@ -10,7 +10,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -41,6 +40,9 @@ public class User implements UserDetails {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @Builder.Default
     private Set<UserHasRole> userHasRoles = new HashSet<>();
+
+    @OneToMany(mappedBy = "refreshToken")
+    private Set<Token> refreshToken;
 
     public Set<String> getRoles() {
         return this
