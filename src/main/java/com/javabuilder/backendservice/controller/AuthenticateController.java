@@ -29,9 +29,12 @@ public class AuthenticateController {
     private static final String REFRESH_TOKEN = "refresh_token";
     private final JwtService jwtService;
 
+    //ApiResponse trả về Controller
+
     @PostMapping("/login")
     public ApiResponse<AuthenticateResponse> authenticate(
-            @RequestBody @Valid AuthenticateRequest request, HttpServletResponse response) throws JOSEException {
+            @RequestBody @Valid AuthenticateRequest request,
+            HttpServletResponse response) throws JOSEException, ParseException {
         ApiResponse<AuthenticateResponse> authResponse = authenticateService.authenticate(request);
         String refreshToken = authResponse
                 .getData()
@@ -50,5 +53,14 @@ public class AuthenticateController {
     public ApiResponse<RefreshTokenResponse> refreshToken(
             @CookieValue(REFRESH_TOKEN) String refreshToken) throws JOSEException, ParseException {
         return jwtService.refreshToken(refreshToken);
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> performLogout(@CookieValue(REFRESH_TOKEN) String refreshToken,
+                                           HttpServletResponse response) {
+        ApiResponse<Void> logoutResult = jwtService.performLogout(refreshToken);
+        Cookie deleteCookie = cookieService.deleteRefreshTokenCookie(REFRESH_TOKEN);
+        response.addCookie(deleteCookie);
+        return logoutResult;
     }
 }

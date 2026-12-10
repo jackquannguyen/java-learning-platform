@@ -10,5 +10,5 @@ import lombok.*;
 public class ApiResponse<T> {
     private String status;
     private String message;
-    T data;
+    private T data;
 }

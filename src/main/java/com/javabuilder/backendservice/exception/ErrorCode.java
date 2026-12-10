@@ -11,6 +11,7 @@ public enum ErrorCode {
     COURSE_NOT_FOUND("COURSE_NOT_FOUND", "Course not found", HttpStatus.NOT_FOUND),
     CHAPTER_NOT_FOUND("CHAPTER_NOT_FOUND", "Chapter not found", HttpStatus.NOT_FOUND),
     LESSON_NOT_FOUND("LESSON_NOT_FOUND", "Lesson not found", HttpStatus.NOT_FOUND),
+    REQUEST_NOT_FOUND("REQUEST_NOT_FOUND", "Request not found", HttpStatus.NOT_FOUND),
 
     // User & Account
     EMAIL_NOT_FOUND("EMAIL_NOT_FOUND", "Email not found", HttpStatus.NOT_FOUND),
@@ -24,10 +25,11 @@ public enum ErrorCode {
     INVALID_REFRESH_TOKEN("INVALID_REFRESH_TOKEN", "Invalid refresh token", HttpStatus.BAD_REQUEST),
     INVALID_TOKEN("INVALID_TOKEN", "Invalid token", HttpStatus.UNAUTHORIZED),
     TOKEN_EXPIRED("TOKEN_EXPIRED", "Token expired", HttpStatus.UNAUTHORIZED),
+    REFRESH_TOKEN_NOT_FOUND("REFRESH_TOKEN_NOT_FOUND", "Refresh token not found", HttpStatus.NOT_FOUND),
+    TOKEN_IS_REVOKED("TOKEN_IS_REVOKED", "Token is revoked", HttpStatus.BAD_REQUEST),
 
     //ValidationException
     VALIDATION_FAILED("VALIDATION_FAILED", "Validation failed", HttpStatus.BAD_REQUEST);
-
 
     private final String code;
     private final String message;

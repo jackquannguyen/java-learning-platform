@@ -18,8 +18,15 @@ public class CookieServiceImpl implements CookieService {
                 .toSeconds());
         refreshTokenCookie.setSecure(false);
         refreshTokenCookie.setHttpOnly(true);
-        refreshTokenCookie.setPath("/auth/refresh");
+        refreshTokenCookie.setPath("/auth");
         return refreshTokenCookie;
+    }
+
+    public Cookie deleteRefreshTokenCookie(String name) {
+        Cookie deleteCookie = new Cookie(name, "");
+        deleteCookie.setMaxAge(0);
+        deleteCookie.setPath("/auth");
+        return deleteCookie;
     }
 }
 
