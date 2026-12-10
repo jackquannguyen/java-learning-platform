@@ -38,6 +38,12 @@ public class AuthenticateServiceImpl implements AuthenticateService {
         assert user != null;
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getRoles());
         String refreshToken = jwtService.generateRefreshToken(user.getId());
+
+        Date createDate = SignedJWT
+                .parse(refreshToken)
+                .getJWTClaimsSet()
+                .getIssueTime();
+
         Date expiryDate = SignedJWT
                 .parse(refreshToken)
                 .getJWTClaimsSet()
@@ -46,7 +52,7 @@ public class AuthenticateServiceImpl implements AuthenticateService {
         refreshTokenRepository.save(Token
                 .builder()
                 .refreshToken(refreshToken)
-                .createDate(new Date())
+                .createDate(createDate)
                 .expiryDate(expiryDate)
                 .isRevoked(false)
                 .user(user)

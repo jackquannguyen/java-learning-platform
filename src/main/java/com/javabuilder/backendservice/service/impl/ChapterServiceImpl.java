@@ -29,6 +29,9 @@ public class ChapterServiceImpl implements ChapterService {
 
     @Override
     public ApiResponse<CreateChapterResponse> createChapter(Long courseId, CreateChapterRequest request) {
+        if (request == null) {
+            throw new AppException(ErrorCode.REQUEST_NOT_FOUND);
+        }
         Course course = courseRepository
                 .findById(courseId)
                 .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));

@@ -29,6 +29,8 @@ public class AuthenticateController {
     private static final String REFRESH_TOKEN = "refresh_token";
     private final JwtService jwtService;
 
+    //ApiResponse trả về Controller
+
     @PostMapping("/login")
     public ApiResponse<AuthenticateResponse> authenticate(
             @RequestBody @Valid AuthenticateRequest request,

@@ -1,7 +1,10 @@
 package com.javabuilder.backendservice.configuration;
 
 import com.javabuilder.backendservice.common.TokenStatus;
+import com.javabuilder.backendservice.security.CustomAccessDeniedHandler;
+import com.javabuilder.backendservice.security.CustomAuthenticationEntryPoint;
 import jakarta.servlet.http.Cookie;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +16,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,14 +35,18 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@RequiredArgsConstructor
 public class SecurityConfiguration {
 
     @Value("${jwt.secret-key}")
     private String secretKey;
 
     private static final String[] WHITELIST = {
-            "/auth/register", "/swagger-ui/**", "/v3/api-docs/**", "/auth/login", "/auth/refresh"
+            "/auth/register", "/swagger-ui/**", "/v3/api-docs/**", "/auth/login", "/auth/refresh", "/auth/logout"
     };
+
+    private final CustomAccessDeniedHandler accessDeniedHandler;
+    private final CustomAuthenticationEntryPoint authenticationEntryPoint;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -52,10 +60,9 @@ public class SecurityConfiguration {
                 )
                 .oauth2ResourceServer((oauth2) -> oauth2
                         .jwt(withDefaults())
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                 )
-                .logout((logout) -> logout
-                        .logoutSuccessUrl("/auth/logout")
-                        .permitAll())
                 .build();
     }
 

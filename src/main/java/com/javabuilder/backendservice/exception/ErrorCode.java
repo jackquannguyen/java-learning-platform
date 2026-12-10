@@ -11,6 +11,7 @@ public enum ErrorCode {
     COURSE_NOT_FOUND("COURSE_NOT_FOUND", "Course not found", HttpStatus.NOT_FOUND),
     CHAPTER_NOT_FOUND("CHAPTER_NOT_FOUND", "Chapter not found", HttpStatus.NOT_FOUND),
     LESSON_NOT_FOUND("LESSON_NOT_FOUND", "Lesson not found", HttpStatus.NOT_FOUND),
+    REQUEST_NOT_FOUND("REQUEST_NOT_FOUND", "Request not found", HttpStatus.NOT_FOUND),
 
     // User & Account
     EMAIL_NOT_FOUND("EMAIL_NOT_FOUND", "Email not found", HttpStatus.NOT_FOUND),
