@@ -25,17 +25,32 @@ public class LessonController {
     public ApiResponse<CreateLessonResponse> createLesson(
             @PathVariable Long chapterId,
             @RequestBody CreateLessonRequest request) {
-        return lessonService.createLesson(chapterId, request);
+        var data = lessonService.createLesson(chapterId, request);
+        return ApiResponse.<CreateLessonResponse>builder()
+                .status("success")
+                .message("Lesson create success")
+                .data(data)
+                .build();
     }
 
     @GetMapping("/chapter/{chapterId}")
     public ApiResponse<List<LessonDetailResponse>> getAllLessons(@PathVariable Long chapterId) {
-        return lessonService.getAllLessonDetails(chapterId);
+        var data = lessonService.getAllLessonDetails(chapterId);
+        return ApiResponse.<List<LessonDetailResponse>>builder()
+                .status("success")
+                .message("Get All Lessons success")
+                .data(data)
+                .build();
     }
 
     @GetMapping("/{lessonId}")
     public ApiResponse<LessonDetailResponse> getLesson(@PathVariable Long lessonId) {
-        return lessonService.getLessonById(lessonId);
+        var data = lessonService.getLessonById(lessonId);
+        return ApiResponse.<LessonDetailResponse>builder()
+                .status("success")
+                .message("Get Lesson success")
+                .data(data)
+                .build();
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -49,7 +64,12 @@ public class LessonController {
     public ApiResponse<LessonDetailResponse> updateLesson(
             @PathVariable Long lessonId,
             @RequestBody UpdateLessonRequest request) {
-        return lessonService.updateLessonById(lessonId, request);
+        var data = lessonService.updateLessonById(lessonId, request);
+        return ApiResponse.<LessonDetailResponse>builder()
+                .status("success")
+                .message("Update Lesson success")
+                .data(data)
+                .build();
     }
 
 }

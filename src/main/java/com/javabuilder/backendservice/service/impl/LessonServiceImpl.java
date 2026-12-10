@@ -2,7 +2,6 @@ package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.dto.request.CreateLessonRequest;
 import com.javabuilder.backendservice.dto.request.UpdateLessonRequest;
-import com.javabuilder.backendservice.dto.response.ApiResponse;
 import com.javabuilder.backendservice.dto.response.CreateLessonResponse;
 import com.javabuilder.backendservice.dto.response.LessonDetailResponse;
 import com.javabuilder.backendservice.entity.Chapter;
@@ -28,33 +27,33 @@ public class LessonServiceImpl implements LessonService {
     private final LessonMapper lessonMapper;
 
     @Override
-    public ApiResponse<CreateLessonResponse> createLesson(Long chapterId, CreateLessonRequest request) {
+    public CreateLessonResponse createLesson(Long chapterId, CreateLessonRequest request) {
         Chapter chapter = chapterRepository
                 .findById(chapterId)
                 .orElseThrow(() -> new AppException(ErrorCode.CHAPTER_NOT_FOUND));
         Lesson lesson = lessonMapper.toLesson(chapter, request);
         lessonRepository.save(lesson);
-        return new ApiResponse<>("success", "Lesson create success", lessonMapper.toCreateLessonResponse(lesson));
+        return lessonMapper.toCreateLessonResponse(lesson);
     }
 
     @Override
-    public ApiResponse<List<LessonDetailResponse>> getAllLessonDetails(Long chapterId) {
+    public List<LessonDetailResponse> getAllLessonDetails(Long chapterId) {
         Chapter chapter = chapterRepository
                 .findById(chapterId)
                 .orElseThrow(() -> new AppException(ErrorCode.CHAPTER_NOT_FOUND));
         List<Lesson> lessonList = lessonRepository.findAllById(chapterId);
-        return new ApiResponse<>("success", "Get All Lessons success", lessonList
+        return lessonList
                 .stream()
                 .map(lessonMapper::toLessonDetailResponse)
-                .toList());
+                .toList();
     }
 
     @Override
-    public ApiResponse<LessonDetailResponse> getLessonById(Long lessonId) {
+    public LessonDetailResponse getLessonById(Long lessonId) {
         Lesson lesson = lessonRepository
                 .findById(lessonId)
                 .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
-        return new ApiResponse<>("success", "Get Lesson success", lessonMapper.toLessonDetailResponse(lesson));
+        return lessonMapper.toLessonDetailResponse(lesson);
     }
 
     @Override
@@ -66,7 +65,7 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
-    public ApiResponse<LessonDetailResponse> updateLessonById(Long lessonId, UpdateLessonRequest request) {
+    public LessonDetailResponse updateLessonById(Long lessonId, UpdateLessonRequest request) {
         Lesson currentLesson = lessonRepository
                 .findById(lessonId)
                 .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
@@ -77,7 +76,6 @@ public class LessonServiceImpl implements LessonService {
         currentLesson.setOrderIndex(request.getOrderIndex());
         lessonRepository.save(currentLesson);
 
-        return new ApiResponse<>("success", "Update Lesson success",
-                lessonMapper.toLessonDetailResponse(currentLesson));
+        return lessonMapper.toLessonDetailResponse(currentLesson);
     }
 }

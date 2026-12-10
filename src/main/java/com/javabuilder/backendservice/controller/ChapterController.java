@@ -24,17 +24,32 @@ public class ChapterController {
     @PostMapping("/{courseId}")
     public ApiResponse<CreateChapterResponse> createChapter(@PathVariable Long courseId,
                                                             @RequestBody CreateChapterRequest request) {
-        return chapterService.createChapter(courseId, request);
+        var data = chapterService.createChapter(courseId, request);
+        return ApiResponse.<CreateChapterResponse>builder()
+                .status("success")
+                .message("Chapter create successfully")
+                .data(data)
+                .build();
     }
 
     @GetMapping("/course/{courseId}")
     public ApiResponse<List<ChapterDetailResponse>> getAllChapter(@PathVariable Long courseId) {
-        return chapterService.getAllChapterDetails(courseId);
+        var data = chapterService.getAllChapterDetails(courseId);
+        return ApiResponse.<List<ChapterDetailResponse>>builder()
+                .status("success")
+                .message("Get All Chapters success")
+                .data(data)
+                .build();
     }
 
     @GetMapping("/{chapterId}")
     public ApiResponse<ChapterDetailResponse> getChapter(@PathVariable Long chapterId) {
-        return chapterService.getChapterById(chapterId);
+        var data = chapterService.getChapterById(chapterId);
+        return ApiResponse.<ChapterDetailResponse>builder()
+                .status("success")
+                .message("Get Chapter By ID")
+                .data(data)
+                .build();
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -47,6 +62,11 @@ public class ChapterController {
     @PutMapping("/{chapterId}")
     public ApiResponse<ChapterDetailResponse> updateChapter(@PathVariable Long chapterId,
                                                             @RequestBody UpdateChapterRequest request) {
-        return chapterService.updateChapterById(chapterId, request);
+        var data = chapterService.updateChapterById(chapterId, request);
+        return ApiResponse.<ChapterDetailResponse>builder()
+                .status("success")
+                .message("Update Chapter success")
+                .data(data)
+                .build();
     }
 }

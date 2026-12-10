@@ -1,13 +1,8 @@
 package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.common.TokenStatus;
-import com.javabuilder.backendservice.dto.response.ApiResponse;
-import com.javabuilder.backendservice.dto.response.RefreshTokenResponse;
-import com.javabuilder.backendservice.entity.Token;
 import com.javabuilder.backendservice.exception.AppException;
 import com.javabuilder.backendservice.exception.ErrorCode;
-import com.javabuilder.backendservice.repository.RefreshTokenRepository;
-import com.javabuilder.backendservice.repository.UserRepository;
 import com.javabuilder.backendservice.service.JwtService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -18,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
@@ -30,8 +24,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 @Slf4j
 public class JwtServiceImpl implements JwtService {
-    private final UserRepository userRepository;
-    private final RefreshTokenRepository refreshTokenRepository;
 
     @Value("${jwt.secret-key}")
     private String secretKey;
@@ -98,41 +90,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public ApiResponse<RefreshTokenResponse> refreshToken(String refreshToken) throws ParseException, JOSEException {
-        Token refToken =
-                refreshTokenRepository
-                        .findByRefreshToken(refreshToken)
-                        .orElseThrow(() -> new AppException(ErrorCode.REFRESH_TOKEN_NOT_FOUND));
-
-        if (refToken.isRevoked()) {
-            throw new AppException(ErrorCode.TOKEN_IS_REVOKED);
-        }
-
-        JWTClaimsSet claimSet = validateRefreshToken(refreshToken);
-        Long userId = Long.valueOf(claimSet.getSubject());
-        String accessToken = generateAccessToken(userId, userRepository.findRolesByUserId(userId));
-        return new ApiResponse<>("success", "Refresh Token success", RefreshTokenResponse
-                .builder()
-                .accessToken(accessToken)
-                .build());
-    }
-
-    //Check refreshToken cho logout
-    @Override
-    @Transactional
-    public ApiResponse<Void> performLogout(String refreshToken) {
-        if (refreshToken != null) {
-            Token refToken =
-                    refreshTokenRepository
-                            .findByRefreshToken(refreshToken)
-                            .orElseThrow(() -> new AppException(ErrorCode.REFRESH_TOKEN_NOT_FOUND));
-
-            refToken.setRevoked(true);
-        }
-        return new ApiResponse<>("success", "Logout success", null);
-    }
-
-    private JWTClaimsSet validateRefreshToken(String refreshToken) throws ParseException, JOSEException {
+    public JWTClaimsSet validateRefreshToken(String refreshToken) throws ParseException, JOSEException {
         SignedJWT signedJWT = SignedJWT.parse(refreshToken);
         JWTClaimsSet claimSet = signedJWT.getJWTClaimsSet();
         //Check type

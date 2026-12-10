@@ -22,17 +22,32 @@ public class CourseController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping
     public ApiResponse<CreateCourseResponse> createCourse(@RequestBody CreateCourseRequest request) {
-        return courseService.createCourse(request);
+        var data = courseService.createCourse(request);
+        return ApiResponse.<CreateCourseResponse>builder()
+                .status("success")
+                .message("Course create success")
+                .data(data)
+                .build();
     }
 
     @GetMapping("/{id}")
     public ApiResponse<CourseDetailResponse> findById(@PathVariable Long id) {
-        return courseService.findById(id);
+        var data = courseService.findById(id);
+        return ApiResponse.<CourseDetailResponse>builder()
+                .status("success")
+                .message("Find Course success")
+                .data(data)
+                .build();
     }
 
     @GetMapping
     public ApiResponse<List<CourseDetailResponse>> getCourses() {
-        return courseService.getCourses();
+        var data = courseService.getCourses();
+        return ApiResponse.<List<CourseDetailResponse>>builder()
+                .status("success")
+                .message("Get All Courses success")
+                .data(data)
+                .build();
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -45,11 +60,21 @@ public class CourseController {
     @PutMapping("/{id}")
     public ApiResponse<CourseDetailResponse> updateCourse(@PathVariable Long id,
                                                           @RequestBody UpdateCourseRequest request) {
-        return courseService.updateCourseById(id, request);
+        var data = courseService.updateCourseById(id, request);
+        return ApiResponse.<CourseDetailResponse>builder()
+                .status("success")
+                .message("Update Course success")
+                .data(data)
+                .build();
     }
 
     @GetMapping("/search")
     public ApiResponse<List<CourseDetailResponse>> searchCourse(@RequestParam String keyword) {
-        return courseService.searchCourse(keyword);
+        var data = courseService.searchCourse(keyword);
+        return ApiResponse.<List<CourseDetailResponse>>builder()
+                .status("success")
+                .message("Search Course success")
+                .data(data)
+                .build();
     }
 }

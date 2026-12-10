@@ -2,7 +2,6 @@ package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.dto.request.CreateCourseRequest;
 import com.javabuilder.backendservice.dto.request.UpdateCourseRequest;
-import com.javabuilder.backendservice.dto.response.ApiResponse;
 import com.javabuilder.backendservice.dto.response.CourseDetailResponse;
 import com.javabuilder.backendservice.dto.response.CreateCourseResponse;
 import com.javabuilder.backendservice.exception.AppException;
@@ -26,7 +25,7 @@ public class CourseServiceImpl implements CourseService {
     private final CourseMapper courseMapper;
 
     @Override
-    public ApiResponse<CreateCourseResponse> createCourse(CreateCourseRequest request) {
+    public CreateCourseResponse createCourse(CreateCourseRequest request) {
         // 1. Convert request to entity
         Course course = courseMapper.toCourse(request);
 
@@ -34,24 +33,24 @@ public class CourseServiceImpl implements CourseService {
         courseRepository.save(course);
 
         // 3 Convert entity to response
-        return new ApiResponse<>("success", "Course create success", courseMapper.toCreateCourseResponse(course));
+        return courseMapper.toCreateCourseResponse(course);
     }
 
     @Override
-    public ApiResponse<CourseDetailResponse> findById(Long id) {
-        return new ApiResponse<>("success", "Find Course success", courseRepository
+    public CourseDetailResponse findById(Long id) {
+        return courseRepository
                 .findById(id)
                 .map(courseMapper::toCourseDetailResponse)
-                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND)));
+                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
     }
 
     @Override
-    public ApiResponse<List<CourseDetailResponse>> getCourses() {
-        return new ApiResponse<>("success", "Get All Courses success", courseRepository
+    public List<CourseDetailResponse> getCourses() {
+        return courseRepository
                 .findAll()
                 .stream()
                 .map(courseMapper::toCourseDetailResponse)
-                .toList());
+                .toList();
     }
 
     @Override
@@ -60,7 +59,7 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public ApiResponse<CourseDetailResponse> updateCourseById(Long id, UpdateCourseRequest request) {
+    public CourseDetailResponse updateCourseById(Long id, UpdateCourseRequest request) {
         Course course = courseRepository
                 .findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
@@ -83,13 +82,13 @@ public class CourseServiceImpl implements CourseService {
         course.setUpdatedAt(Instant.now());
         courseRepository.save(course);
 
-        return new ApiResponse<>("success", "Update Course success", courseMapper.toCourseDetailResponse(course));
+        return courseMapper.toCourseDetailResponse(course);
     }
 
     @Override
-    public ApiResponse<List<CourseDetailResponse>> searchCourse(String keyword) {
+    public List<CourseDetailResponse> searchCourse(String keyword) {
         List<CourseSummary> courseSummaries = courseRepository.findByNameOrDescription(keyword);
-        return new ApiResponse<>("success", "Search Course success", courseSummaries
+        return courseSummaries
                 .stream()
                 .map(courseSummary -> CourseDetailResponse
                         .builder()
@@ -101,6 +100,6 @@ public class CourseServiceImpl implements CourseService {
                         .updatedAt(courseSummary.getUpdatedAt())
                         .courseLevel(courseSummary.getCourseLevel())
                         .build())
-                .toList());
+                .toList();
     }
 }

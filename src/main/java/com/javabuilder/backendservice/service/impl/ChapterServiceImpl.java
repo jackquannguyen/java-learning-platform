@@ -2,7 +2,6 @@ package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.dto.request.CreateChapterRequest;
 import com.javabuilder.backendservice.dto.request.UpdateChapterRequest;
-import com.javabuilder.backendservice.dto.response.ApiResponse;
 import com.javabuilder.backendservice.dto.response.ChapterDetailResponse;
 import com.javabuilder.backendservice.dto.response.CreateChapterResponse;
 import com.javabuilder.backendservice.entity.Chapter;
@@ -28,7 +27,7 @@ public class ChapterServiceImpl implements ChapterService {
     private final ChapterMapper chapterMapper;
 
     @Override
-    public ApiResponse<CreateChapterResponse> createChapter(Long courseId, CreateChapterRequest request) {
+    public CreateChapterResponse createChapter(Long courseId, CreateChapterRequest request) {
         if (request == null) {
             throw new AppException(ErrorCode.REQUEST_NOT_FOUND);
         }
@@ -43,23 +42,22 @@ public class ChapterServiceImpl implements ChapterService {
         chapterRepository.save(chapter);
 
         // 3. Convert chapter entity to response
-        return new ApiResponse<>("success", "Chapter create successfully",
-                chapterMapper.toCreateChapterResponse(course, chapter));
+        return chapterMapper.toCreateChapterResponse(course, chapter);
     }
 
     @Override
-    public ApiResponse<List<ChapterDetailResponse>> getAllChapterDetails(Long courseId) {
+    public List<ChapterDetailResponse> getAllChapterDetails(Long courseId) {
         List<Chapter> chapterList = chapterRepository.findAllById(courseId);
-        return new ApiResponse<>("success", "Get All Chapters success", chapterList
+        return chapterList
                 .stream()
                 .map(chapterMapper::toChapterDetailResponse)
-                .toList());
+                .toList();
     }
 
     @Override
-    public ApiResponse<ChapterDetailResponse> getChapterById(Long chapterId) {
+    public ChapterDetailResponse getChapterById(Long chapterId) {
         Chapter chapter = chapterRepository.findChapterById(chapterId);
-        return new ApiResponse<>("success", "Get Chapter By ID", chapterMapper.toChapterDetailResponse(chapter));
+        return chapterMapper.toChapterDetailResponse(chapter);
     }
 
     @Override
@@ -71,7 +69,7 @@ public class ChapterServiceImpl implements ChapterService {
     }
 
     @Override
-    public ApiResponse<ChapterDetailResponse> updateChapterById(Long chapterId, UpdateChapterRequest request) {
+    public ChapterDetailResponse updateChapterById(Long chapterId, UpdateChapterRequest request) {
         Chapter chapter = chapterRepository.findChapterById(chapterId);
         if (chapter == null) {
             throw new AppException(ErrorCode.CHAPTER_NOT_FOUND);
@@ -82,6 +80,6 @@ public class ChapterServiceImpl implements ChapterService {
         chapter.setUpdatedAt(Instant.now());
 
         chapterRepository.save(chapter);
-        return new ApiResponse<>("success", "Update Chapter success", chapterMapper.toChapterDetailResponse(chapter));
+        return chapterMapper.toChapterDetailResponse(chapter);
     }
 }

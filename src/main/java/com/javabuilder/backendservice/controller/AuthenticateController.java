@@ -8,8 +8,6 @@ import com.javabuilder.backendservice.dto.response.RefreshTokenResponse;
 import com.javabuilder.backendservice.dto.response.RegisterUserResponse;
 import com.javabuilder.backendservice.service.AuthenticateService;
 import com.javabuilder.backendservice.service.CookieService;
-import com.javabuilder.backendservice.service.JwtService;
-import com.javabuilder.backendservice.service.UserService;
 import com.nimbusds.jose.JOSEException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,10 +22,8 @@ import java.text.ParseException;
 @RequestMapping("/auth")
 public class AuthenticateController {
     private final AuthenticateService authenticateService;
-    private final UserService userService;
     private final CookieService cookieService;
     private static final String REFRESH_TOKEN = "refresh_token";
-    private final JwtService jwtService;
 
     //ApiResponse trả về Controller
 
@@ -35,32 +31,47 @@ public class AuthenticateController {
     public ApiResponse<AuthenticateResponse> authenticate(
             @RequestBody @Valid AuthenticateRequest request,
             HttpServletResponse response) throws JOSEException, ParseException {
-        ApiResponse<AuthenticateResponse> authResponse = authenticateService.authenticate(request);
-        String refreshToken = authResponse
-                .getData()
-                .getRefreshToken();
+        var data = authenticateService.authenticate(request);
+        String refreshToken = data.getRefreshToken();
         Cookie cookie = cookieService.createCookie(REFRESH_TOKEN, refreshToken);
         response.addCookie(cookie);
-        return authResponse;
+        return ApiResponse.<AuthenticateResponse>builder()
+                .status("success")
+                .message("Login success")
+                .data(data)
+                .build();
     }
 
     @PostMapping("/register")
     public ApiResponse<RegisterUserResponse> registerUser(@RequestBody @Valid RegisterUserRequest request) {
-        return userService.registerUser(request);
+        var data = authenticateService.registerUser(request);
+        return ApiResponse.<RegisterUserResponse>builder()
+                .status("success")
+                .message("Register success")
+                .data(data)
+                .build();
     }
 
     @PostMapping("/refresh")
     public ApiResponse<RefreshTokenResponse> refreshToken(
             @CookieValue(REFRESH_TOKEN) String refreshToken) throws JOSEException, ParseException {
-        return jwtService.refreshToken(refreshToken);
+        var data = authenticateService.refreshToken(refreshToken);
+        return ApiResponse.<RefreshTokenResponse>builder()
+                .status("success")
+                .message("Refresh Token success")
+                .data(data)
+                .build();
     }
 
     @PostMapping("/logout")
     public ApiResponse<Void> performLogout(@CookieValue(REFRESH_TOKEN) String refreshToken,
                                            HttpServletResponse response) {
-        ApiResponse<Void> logoutResult = jwtService.performLogout(refreshToken);
+        authenticateService.performLogout(refreshToken);
         Cookie deleteCookie = cookieService.deleteRefreshTokenCookie(REFRESH_TOKEN);
         response.addCookie(deleteCookie);
-        return logoutResult;
+        return ApiResponse.<Void>builder()
+                .status("success")
+                .message("Logout success")
+                .build();
     }
 }

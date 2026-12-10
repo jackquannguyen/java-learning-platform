@@ -19,12 +19,22 @@ public class UserController {
 
     @GetMapping("/myInfo")
     public ApiResponse<UserProfileInfo> getUserInfo() {
-        return userService.getUserProfileInfo();
+        var data = userService.getUserProfileInfo();
+        return ApiResponse.<UserProfileInfo>builder()
+                .status("success")
+                .message("Get user information success")
+                .data(data)
+                .build();
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping
     public ApiResponse<List<UserProfileInfo>> getAllUsers() {
-        return userService.getAllUsers();
+        var data = userService.getAllUsers();
+        return ApiResponse.<List<UserProfileInfo>>builder()
+                .status("success")
+                .message("Get All Users success")
+                .data(data)
+                .build();
     }
 }

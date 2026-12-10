@@ -1,8 +1,7 @@
 package com.javabuilder.backendservice.service;
 
-import com.javabuilder.backendservice.dto.response.ApiResponse;
-import com.javabuilder.backendservice.dto.response.RefreshTokenResponse;
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jwt.JWTClaimsSet;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.text.ParseException;
@@ -15,7 +14,5 @@ public interface JwtService {
 
     String generateRefreshToken(Long userId) throws JOSEException;
 
-    ApiResponse<RefreshTokenResponse> refreshToken(String refreshToken) throws JOSEException, ParseException;
-
-    ApiResponse<Void> performLogout(String refreshToken);
+    JWTClaimsSet validateRefreshToken(String refreshToken) throws ParseException, JOSEException;
 }
