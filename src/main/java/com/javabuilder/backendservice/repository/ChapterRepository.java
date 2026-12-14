@@ -18,9 +18,5 @@ public interface ChapterRepository extends JpaRepository<Chapter, Long> {
 
     @Query("select ch from Chapter ch where ch.id = :chapterId")
     Chapter findChapterById(Long chapterId);
-
-    @Modifying
-    @Transactional
-    @Query("delete from Chapter ch where ch.id = :chapterId")
-    boolean deleteChapterById(Long chapterId);
+    
 }

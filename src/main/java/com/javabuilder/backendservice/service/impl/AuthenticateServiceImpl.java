@@ -5,18 +5,17 @@ import com.javabuilder.backendservice.common.UserStatus;
 import com.javabuilder.backendservice.dto.request.AuthenticateRequest;
 import com.javabuilder.backendservice.dto.request.RegisterUserRequest;
 import com.javabuilder.backendservice.dto.response.AuthenticateResponse;
+import com.javabuilder.backendservice.dto.response.GeneratedToken;
 import com.javabuilder.backendservice.dto.response.RefreshTokenResponse;
 import com.javabuilder.backendservice.dto.response.RegisterUserResponse;
-import com.javabuilder.backendservice.entity.Role;
-import com.javabuilder.backendservice.entity.Token;
-import com.javabuilder.backendservice.entity.User;
-import com.javabuilder.backendservice.entity.UserHasRole;
+import com.javabuilder.backendservice.entity.*;
 import com.javabuilder.backendservice.exception.AppException;
 import com.javabuilder.backendservice.exception.ErrorCode;
-import com.javabuilder.backendservice.repository.RefreshTokenRepository;
+import com.javabuilder.backendservice.repository.RedisRepository;
 import com.javabuilder.backendservice.repository.RoleRepository;
 import com.javabuilder.backendservice.repository.UserRepository;
 import com.javabuilder.backendservice.service.AuthenticateService;
+import com.javabuilder.backendservice.service.CookieService;
 import com.javabuilder.backendservice.service.JwtService;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
@@ -28,11 +27,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
+import java.time.Duration;
 import java.time.Instant;
-import java.util.Date;
 import java.util.stream.Collectors;
 
 
@@ -41,9 +39,10 @@ import java.util.stream.Collectors;
 public class AuthenticateServiceImpl implements AuthenticateService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final RedisRepository redisRepository;
+    private final CookieService cookieService;
 
     @Override
     public AuthenticateResponse authenticate(
@@ -54,32 +53,28 @@ public class AuthenticateServiceImpl implements AuthenticateService {
         User user = (User) authenticate.getPrincipal();
 
         assert user != null;
-        String accessToken = jwtService.generateAccessToken(user.getId(), user.getRoles());
-        String refreshToken = jwtService.generateRefreshToken(user.getId());
+        GeneratedToken generatedAccessToken = jwtService.generateAccessToken(user.getId(), user.getRoles());
+        GeneratedToken generateRefreshToken = jwtService.generateRefreshToken(user.getId());
+        long ttl = Duration
+                .between(
+                        Instant.now(),
+                        generateRefreshToken
+                                .getExpiryDate()
+                                .toInstant()
+                )
+                .toSeconds();
 
-        Date createDate = SignedJWT
-                .parse(refreshToken)
-                .getJWTClaimsSet()
-                .getIssueTime();
-
-        Date expiryDate = SignedJWT
-                .parse(refreshToken)
-                .getJWTClaimsSet()
-                .getExpirationTime();
-
-        refreshTokenRepository.save(Token
+        redisRepository.save(RedisToken
                 .builder()
-                .refreshToken(refreshToken)
-                .createDate(createDate)
-                .expiryDate(expiryDate)
+                .jwtId(generateRefreshToken.getJwtId()) //refresh
+                .timeToLive(ttl)
                 .isRevoked(false)
-                .user(user)
                 .build());
 
         return AuthenticateResponse
                 .builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
+                .accessToken(generatedAccessToken.getToken())
+                .refreshToken(generateRefreshToken.getToken())
                 .roles(user.getRoles())
                 .build();
     }
@@ -135,35 +130,42 @@ public class AuthenticateServiceImpl implements AuthenticateService {
 
     @Override
     public RefreshTokenResponse refreshToken(String refreshToken) throws ParseException, JOSEException {
-        Token refToken =
-                refreshTokenRepository
-                        .findByRefreshToken(refreshToken)
-                        .orElseThrow(() -> new AppException(ErrorCode.REFRESH_TOKEN_NOT_FOUND));
+        JWTClaimsSet claimSet = jwtService.validateRefreshToken(refreshToken);
 
-        if (refToken.isRevoked()) {
-            throw new AppException(ErrorCode.TOKEN_IS_REVOKED);
+        //Check revoked
+        String jwtId = SignedJWT
+                .parse(refreshToken)
+                .getJWTClaimsSet()
+                .getJWTID();
+        RedisToken redisToken = redisRepository.findByJwtId(jwtId);
+        if (redisToken == null || redisToken.isRevoked()) { //TTL expired or token revoked
+            throw new AppException(ErrorCode.INVALID_TOKEN);
         }
 
-        JWTClaimsSet claimSet = jwtService.validateRefreshToken(refreshToken);
+        //generate new accessToken
+        //? Banned user can also get Token
         Long userId = Long.valueOf(claimSet.getSubject());
-        String accessToken = jwtService.generateAccessToken(userId, userRepository.findRolesByUserId(userId));
+        GeneratedToken generateAccessToken = jwtService.generateAccessToken(userId,
+                userRepository.findRolesByUserId(userId));
+
         return RefreshTokenResponse
                 .builder()
-                .accessToken(accessToken)
+                .accessToken(generateAccessToken.getToken())
                 .build();
     }
 
-    //Check refreshToken cho logout
     @Override
-    @Transactional
-    public void performLogout(String refreshToken) {
-        if (refreshToken != null) {
-            Token refToken =
-                    refreshTokenRepository
-                            .findByRefreshToken(refreshToken)
-                            .orElseThrow(() -> new AppException(ErrorCode.REFRESH_TOKEN_NOT_FOUND));
+    public void performLogout(String refreshToken) throws ParseException, JOSEException {
+        JWTClaimsSet claimSet = jwtService.validateRefreshToken(refreshToken);
+        String jwtId = claimSet.getJWTID();
+        RedisToken redisToken = redisRepository.findByJwtId(jwtId);
 
-            refToken.setRevoked(true);
+        if (redisToken == null) { //TTL expired or old refresh_token
+            throw new AppException(ErrorCode.INVALID_TOKEN);
         }
+
+        redisToken.setRevoked(true);
+        redisRepository.save(redisToken);
     }
+
 }

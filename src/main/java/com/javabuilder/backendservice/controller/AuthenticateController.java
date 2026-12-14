@@ -25,8 +25,6 @@ public class AuthenticateController {
     private final CookieService cookieService;
     private static final String REFRESH_TOKEN = "refresh_token";
 
-    //ApiResponse trả về Controller
-
     @PostMapping("/login")
     public ApiResponse<AuthenticateResponse> authenticate(
             @RequestBody @Valid AuthenticateRequest request,
@@ -35,7 +33,8 @@ public class AuthenticateController {
         String refreshToken = data.getRefreshToken();
         Cookie cookie = cookieService.createCookie(REFRESH_TOKEN, refreshToken);
         response.addCookie(cookie);
-        return ApiResponse.<AuthenticateResponse>builder()
+        return ApiResponse
+                .<AuthenticateResponse>builder()
                 .status("success")
                 .message("Login success")
                 .data(data)
@@ -45,7 +44,8 @@ public class AuthenticateController {
     @PostMapping("/register")
     public ApiResponse<RegisterUserResponse> registerUser(@RequestBody @Valid RegisterUserRequest request) {
         var data = authenticateService.registerUser(request);
-        return ApiResponse.<RegisterUserResponse>builder()
+        return ApiResponse
+                .<RegisterUserResponse>builder()
                 .status("success")
                 .message("Register success")
                 .data(data)
@@ -54,9 +54,10 @@ public class AuthenticateController {
 
     @PostMapping("/refresh")
     public ApiResponse<RefreshTokenResponse> refreshToken(
-            @CookieValue(REFRESH_TOKEN) String refreshToken) throws JOSEException, ParseException {
+            @CookieValue(value = REFRESH_TOKEN, required = false) String refreshToken) throws JOSEException, ParseException {
         var data = authenticateService.refreshToken(refreshToken);
-        return ApiResponse.<RefreshTokenResponse>builder()
+        return ApiResponse
+                .<RefreshTokenResponse>builder()
                 .status("success")
                 .message("Refresh Token success")
                 .data(data)
@@ -64,12 +65,16 @@ public class AuthenticateController {
     }
 
     @PostMapping("/logout")
-    public ApiResponse<Void> performLogout(@CookieValue(REFRESH_TOKEN) String refreshToken,
-                                           HttpServletResponse response) {
-        authenticateService.performLogout(refreshToken);
-        Cookie deleteCookie = cookieService.deleteRefreshTokenCookie(REFRESH_TOKEN);
-        response.addCookie(deleteCookie);
-        return ApiResponse.<Void>builder()
+    public ApiResponse<Void> performLogout(@CookieValue(value = REFRESH_TOKEN, required = false) String refreshToken,
+                                           HttpServletResponse response) throws ParseException, JOSEException {
+        try {
+            authenticateService.performLogout(refreshToken);
+        } finally {
+            Cookie deleteCookie = cookieService.deleteRefreshTokenCookie(REFRESH_TOKEN);
+            response.addCookie(deleteCookie);
+        }
+        return ApiResponse
+                .<Void>builder()
                 .status("success")
                 .message("Logout success")
                 .build();
