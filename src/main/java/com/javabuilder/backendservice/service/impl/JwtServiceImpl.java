@@ -1,6 +1,7 @@
 package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.common.TokenStatus;
+import com.javabuilder.backendservice.dto.response.GeneratedToken;
 import com.javabuilder.backendservice.exception.AppException;
 import com.javabuilder.backendservice.exception.ErrorCode;
 import com.javabuilder.backendservice.service.JwtService;
@@ -19,6 +20,7 @@ import java.text.ParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +31,7 @@ public class JwtServiceImpl implements JwtService {
     private String secretKey;
 
     @Override
-    public String generateAccessToken(Long userId, Set<String> roles) {
+    public GeneratedToken generateAccessToken(Long userId, Set<String> roles) {
         // 1. Header
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS256);
 
@@ -42,6 +44,9 @@ public class JwtServiceImpl implements JwtService {
                 .subject(String.valueOf(userId))
                 .issueTime(issueTimeVar)
                 .expirationTime(expirationTimeVar)
+                .jwtID(UUID
+                        .randomUUID()
+                        .toString())
                 .claim("typ", TokenStatus.ACCESS_TOKEN)
                 .claim("role", roles)
                 .build();
@@ -56,11 +61,17 @@ public class JwtServiceImpl implements JwtService {
             throw new AppException(ErrorCode.TOKEN_GENERATE_FAILED);
         }
 
-        return signedJWT.serialize();
+        return GeneratedToken
+                .builder()
+                .jwtId(payload.getJWTID())
+                .createDate(issueTimeVar)
+                .expiryDate(expirationTimeVar)
+                .token(signedJWT.serialize())
+                .build();
     }
 
     @Override
-    public String generateRefreshToken(Long userId) {
+    public GeneratedToken generateRefreshToken(Long userId) {
         // 1. Header
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS256);
 
@@ -73,6 +84,9 @@ public class JwtServiceImpl implements JwtService {
                 .subject(String.valueOf(userId))
                 .issueTime(issueTimeVar)
                 .expirationTime(expirationTimeVar)
+                .jwtID(UUID
+                        .randomUUID()
+                        .toString())
                 .claim("typ", TokenStatus.REFRESH_TOKEN)
                 .build();
 
@@ -86,11 +100,20 @@ public class JwtServiceImpl implements JwtService {
             throw new AppException(ErrorCode.TOKEN_GENERATE_FAILED);
         }
 
-        return signedJWT.serialize();
+        return GeneratedToken
+                .builder()
+                .jwtId(payload.getJWTID())
+                .createDate(issueTimeVar)
+                .expiryDate(expirationTimeVar)
+                .token(signedJWT.serialize())
+                .build();
     }
 
     @Override
     public JWTClaimsSet validateRefreshToken(String refreshToken) throws ParseException, JOSEException {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new AppException(ErrorCode.INVALID_REFRESH_TOKEN);
+        }
         SignedJWT signedJWT = SignedJWT.parse(refreshToken);
         JWTClaimsSet claimSet = signedJWT.getJWTClaimsSet();
         //Check type

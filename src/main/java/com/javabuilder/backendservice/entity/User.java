@@ -41,9 +41,6 @@ public class User implements UserDetails {
     @Builder.Default
     private Set<UserHasRole> userHasRoles = new HashSet<>();
 
-    @OneToMany(mappedBy = "refreshToken")
-    private Set<Token> refreshToken;
-
     public Set<String> getRoles() {
         return this
                 .getAuthorities()

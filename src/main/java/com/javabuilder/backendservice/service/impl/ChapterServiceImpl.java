@@ -14,6 +14,7 @@ import com.javabuilder.backendservice.repository.CourseRepository;
 import com.javabuilder.backendservice.service.ChapterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -61,11 +62,14 @@ public class ChapterServiceImpl implements ChapterService {
     }
 
     @Override
+    @Transactional
     public void deleteChapterById(Long chapterId) {
-        boolean res = chapterRepository.deleteChapterById(chapterId);
-        if (!res) {
-            throw new AppException(ErrorCode.CHAPTER_NOT_FOUND);
-        }
+        Chapter chapter = chapterRepository
+                .findById(chapterId)
+                .orElseThrow(() ->
+                        new AppException(ErrorCode.CHAPTER_NOT_FOUND));
+
+        chapterRepository.delete(chapter);
     }
 
     @Override
