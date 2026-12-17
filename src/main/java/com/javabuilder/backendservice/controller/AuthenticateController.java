@@ -9,6 +9,7 @@ import com.javabuilder.backendservice.dto.response.RegisterUserResponse;
 import com.javabuilder.backendservice.service.AuthenticateService;
 import com.javabuilder.backendservice.service.CookieService;
 import com.nimbusds.jose.JOSEException;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -28,7 +29,7 @@ public class AuthenticateController {
     @PostMapping("/login")
     public ApiResponse<AuthenticateResponse> authenticate(
             @RequestBody @Valid AuthenticateRequest request,
-            HttpServletResponse response) throws JOSEException, ParseException {
+            HttpServletResponse response) throws JOSEException, ParseException, MessagingException {
         var data = authenticateService.authenticate(request);
         String refreshToken = data.getRefreshToken();
         Cookie cookie = cookieService.createCookie(REFRESH_TOKEN, refreshToken);
@@ -42,7 +43,8 @@ public class AuthenticateController {
     }
 
     @PostMapping("/register")
-    public ApiResponse<RegisterUserResponse> registerUser(@RequestBody @Valid RegisterUserRequest request) {
+    public ApiResponse<RegisterUserResponse> registerUser(
+            @RequestBody @Valid RegisterUserRequest request) throws MessagingException {
         var data = authenticateService.registerUser(request);
         return ApiResponse
                 .<RegisterUserResponse>builder()
