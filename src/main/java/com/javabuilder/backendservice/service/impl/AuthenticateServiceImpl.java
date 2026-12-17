@@ -30,7 +30,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.time.Duration;
@@ -83,7 +82,6 @@ public class AuthenticateServiceImpl implements AuthenticateService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public RegisterUserResponse registerUser(RegisterUserRequest request) {
         boolean emailExist = userRepository.existsByEmail(request.getEmail());
         if (emailExist) {
