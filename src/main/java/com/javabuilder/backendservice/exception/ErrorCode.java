@@ -29,7 +29,10 @@ public enum ErrorCode {
     TOKEN_IS_REVOKED("TOKEN_IS_REVOKED", "Token is revoked", HttpStatus.BAD_REQUEST),
 
     //ValidationException
-    VALIDATION_FAILED("VALIDATION_FAILED", "Validation failed", HttpStatus.BAD_REQUEST);
+    VALIDATION_FAILED("VALIDATION_FAILED", "Validation failed", HttpStatus.BAD_REQUEST),
+
+    //Email
+    EMAIL_SENT_FAILED("EMAIL_SENT_FAILED", "Email sent failed", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String message;
