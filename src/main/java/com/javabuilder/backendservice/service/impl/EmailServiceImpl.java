@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -18,13 +19,14 @@ import java.time.format.DateTimeFormatter;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Async("mailTaskExecutor")
 public class EmailServiceImpl implements EmailService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
 
     @Value("${spring.mail.username}")
     private String sender;
-
+    
     public void sendEmail(String receiveEmail, String subject, String template,
                           Context context) {
         try {
@@ -46,7 +48,6 @@ public class EmailServiceImpl implements EmailService {
     public void sendRegistrationEmail(String receiveEmail, String username) {
         Context context = new Context();
         context.setVariable("username", username);
-        context.setVariable("receiveEmail", receiveEmail);
         sendEmail(receiveEmail, "Registration confirmation", "thymeleaf/register.html", context);
     }
 
@@ -54,9 +55,9 @@ public class EmailServiceImpl implements EmailService {
     public void sendLoginEmail(String receiveEmail, String username) {
         Context context = new Context();
         context.setVariable("username", username);
-        context.setVariable("receiveEmail", receiveEmail);
         context.setVariable("loginTime", LocalDateTime
                 .now()
                 .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
+        sendEmail(receiveEmail, "Login success", "thymeleaf/login.html", context);
     }
 }

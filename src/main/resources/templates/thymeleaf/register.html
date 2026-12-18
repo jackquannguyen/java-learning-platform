@@ -3,128 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="x-apple-disable-message-reformatting">
     <title>Welcome to Java Learning Platform!</title>
-    <style>
-        body, table, td, a {
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-        }
-
-        table, td {
-            mso-table-lspace: 0pt;
-            mso-table-rspace: 0pt;
-        }
-
-        @media only screen and (max-width: 520px) {
-            .outer {
-                padding: 16px 10px !important;
-            }
-
-            .inset {
-                padding-left: 22px !important;
-                padding-right: 22px !important;
-            }
-
-            .headline {
-                font-size: 30px !important;
-                line-height: 36px !important;
-            }
-
-            .brand {
-                font-size: 16px !important;
-            }
-        }
-    </style>
 </head>
-<body style="margin:0;padding:0;background-color:#edf2ef;font-family:Arial,Helvetica,sans-serif;">
-<!-- Inbox preview, separate from the subject set by MimeMessageHelper. -->
-<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
-    Your account is ready. Sign in to choose your first course.
+<body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222222;">
+<div style="max-width:480px;margin:0 auto;">
+    <h2 style="margin:0 0 16px;color:#155640;">Welcome to Java Learning Platform!</h2>
+    <p>Hi <strong th:text="${username}">there</strong>,</p>
+    <p>Your account is ready. You can now sign in and choose your first course.</p>
+    <hr style="border:0;border-top:1px solid #dddddd;margin:24px 0 12px;">
+    <p style="font-size:12px;color:#777777;">You received this email because an account was created with your email address.</p>
 </div>
-<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#edf2ef">
-    <tr>
-        <td class="outer" align="center" style="padding:40px 16px;">
-            <!--[if mso]>
-            <table role="presentation" width="580" cellpadding="0" cellspacing="0">
-                <tr>
-                    <td><![endif]-->
-            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#ffffff"
-                   style="width:100%;max-width:580px;border-radius:20px;table-layout:fixed;text-align:left;font-family:Arial,Helvetica,sans-serif;color:#142e28;">
-                <tr>
-                    <td class="inset" bgcolor="#103e35"
-                        style="background-color:#103e35;border-radius:20px 20px 0 0;padding:29px 38px 33px;">
-                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                            <tr>
-                                <td aria-hidden="true" bgcolor="#cbf586" align="center" width="44" height="38"
-                                    style="border-radius:10px;font:700 19px/38px 'Courier New',monospace;letter-spacing:-1px;color:#103e35;">
-                                    &lt;/&gt;
-                                </td>
-                                <td class="brand"
-                                    style="padding-left:12px;color:#ffffff;font-size:18px;font-weight:bold;letter-spacing:-0.4px;">
-                                    Java Learning Platform
-                                </td>
-                            </tr>
-                        </table>
-                        <p style="margin:34px 0 8px;font-size:11px;font-weight:bold;line-height:17px;letter-spacing:1.9px;color:#cbf586;">
-                            REGISTRATION COMPLETE</p>
-                        <h1 class="headline"
-                            style="margin:0;color:#ffffff;font-size:36px;line-height:43px;letter-spacing:-1.1px;font-weight:bold;">
-                            Your account is ready.</h1>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="inset"
-                        style="padding:32px 38px 30px;font-size:16px;line-height:25px;word-break:normal;overflow-wrap:anywhere;">
-                        <p style="margin:0 0 13px;font-size:18px;line-height:26px;font-weight:bold;">Hi <span
-                                style="word-break:break-word;" th:text="${username}"></span>,</p>
-                        <p style="margin:0 0 22px;color:#354f47;">Welcome to Java Learning Platform! You can now sign in
-                            and choose your first course.</p>
-                        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-                            <tr>
-                                <td bgcolor="#f0f6f1" style="padding:20px 21px;border-radius:12px;color:#214f40;">
-                                    <p style="margin:0 0 9px;font:700 12px/18px 'Courier New',monospace;letter-spacing:0.6px;color:#34674e;">
-                                        // YOUR FIRST LINE OF JAVA</p>
-                                    <code style="font:700 14px/23px 'Courier New',monospace;color:#173c34;">System.out.println(<span
-                                            style="color:#8f441c;">&quot;Hello, world!&quot;</span>);</code>
-                                </td>
-                            </tr>
-                        </table>
-                        <!-- Optional. Use a trusted, absolute HTTPS link from your application configuration. -->
-                        <table role="presentation" border="0" cellpadding="0" cellspacing="0"
-                               th:if="${!#strings.isEmpty(coursesUrl)}">
-                            <tr>
-                                <td style="padding-top:24px;">
-                                    <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                                        <tr>
-                                            <td bgcolor="#155640" style="border-radius:9px;mso-padding-alt:14px 22px;">
-                                                <a th:href="${coursesUrl}"
-                                                   style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-size:15px;line-height:20px;font-weight:bold;">Explore
-                                                    courses &nbsp;&#8594;</a>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="inset" style="padding:0 38px 24px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                            <tr>
-                                <td style="border-top:1px solid #dfe8e3;padding-top:20px;font-size:13px;line-height:20px;color:#526960;">
-                                    <strong style="color:#244e42;">Java Learning Platform</strong><br>
-                                    You received this email because an account was created with your email address.
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-            <!--[if mso]></td></tr></table><![endif]-->
-        </td>
-    </tr>
-</table>
 </body>
 </html>
