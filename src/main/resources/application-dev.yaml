@@ -4,6 +4,10 @@ spring:
     url: ${DB_DRIVER_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
   data:
     redis:
       host: localhost
@@ -36,3 +40,11 @@ springdoc:
 
 jwt:
   secret-key: ${JWT_SECRET_KEY}
+
+aws:
+  s3:
+    region: ${AWS_REGION:eu-north-1}
+    bucket: ${AWS_S3_BUCKET}
+  credentials:
+    accessKey: ${AWS_ACCESSKEY_ID}
+    secretKey: ${AWS_SECRETKEY_ID}

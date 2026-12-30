@@ -5,7 +5,6 @@ import com.javabuilder.backendservice.dto.request.UpdateChapterRequest;
 import com.javabuilder.backendservice.dto.response.ApiResponse;
 import com.javabuilder.backendservice.dto.response.ChapterDetailResponse;
 import com.javabuilder.backendservice.dto.response.CreateChapterResponse;
-import com.javabuilder.backendservice.entity.Chapter;
 import com.javabuilder.backendservice.service.ChapterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,7 +24,8 @@ public class ChapterController {
     public ApiResponse<CreateChapterResponse> createChapter(@PathVariable Long courseId,
                                                             @RequestBody CreateChapterRequest request) {
         var data = chapterService.createChapter(courseId, request);
-        return ApiResponse.<CreateChapterResponse>builder()
+        return ApiResponse
+                .<CreateChapterResponse>builder()
                 .status("success")
                 .message("Chapter create successfully")
                 .data(data)
@@ -35,7 +35,8 @@ public class ChapterController {
     @GetMapping("/course/{courseId}")
     public ApiResponse<List<ChapterDetailResponse>> getAllChapter(@PathVariable Long courseId) {
         var data = chapterService.getAllChapterDetails(courseId);
-        return ApiResponse.<List<ChapterDetailResponse>>builder()
+        return ApiResponse
+                .<List<ChapterDetailResponse>>builder()
                 .status("success")
                 .message("Get All Chapters success")
                 .data(data)
@@ -45,7 +46,8 @@ public class ChapterController {
     @GetMapping("/{chapterId}")
     public ApiResponse<ChapterDetailResponse> getChapter(@PathVariable Long chapterId) {
         var data = chapterService.getChapterById(chapterId);
-        return ApiResponse.<ChapterDetailResponse>builder()
+        return ApiResponse
+                .<ChapterDetailResponse>builder()
                 .status("success")
                 .message("Get Chapter By ID")
                 .data(data)
@@ -63,7 +65,8 @@ public class ChapterController {
     public ApiResponse<ChapterDetailResponse> updateChapter(@PathVariable Long chapterId,
                                                             @RequestBody UpdateChapterRequest request) {
         var data = chapterService.updateChapterById(chapterId, request);
-        return ApiResponse.<ChapterDetailResponse>builder()
+        return ApiResponse
+                .<ChapterDetailResponse>builder()
                 .status("success")
                 .message("Update Chapter success")
                 .data(data)
