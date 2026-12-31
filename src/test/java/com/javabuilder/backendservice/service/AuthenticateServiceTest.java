@@ -1,5 +1,6 @@
 package com.javabuilder.backendservice.service;
 
+import com.javabuilder.backendservice.common.UserStatus;
 import com.javabuilder.backendservice.dto.request.AuthenticateRequest;
 import com.javabuilder.backendservice.dto.response.AuthenticateResponse;
 import com.javabuilder.backendservice.dto.response.GeneratedToken;
@@ -60,6 +61,7 @@ public class AuthenticateServiceTest {
                             .id(1L)
                             .email("quan@gmail.com")
                             .userHasRoles(Set.of())
+                            .userStatus(UserStatus.ACTIVE)
                             .build();
 
             Authentication authentication = new UsernamePasswordAuthenticationToken(user, null);

@@ -18,6 +18,7 @@ public enum ErrorCode {
     EMAIL_ALREADY_EXISTS("EMAIL_ALREADY_EXISTS", "Email already exists", HttpStatus.CONFLICT),
     ROLE_NOT_FOUND("ROLE_NOT_FOUND", "Role not found", HttpStatus.NOT_FOUND),
     USER_NOT_FOUND("USER_NOT_FOUND", "User not found", HttpStatus.NOT_FOUND),
+    USER_NOT_ACTIVE("USER_NOT_ACTIVE", "User not active", HttpStatus.BAD_REQUEST),
 
     // Authentication
     USER_NOT_AUTHENTICATED("USER_NOT_AUTHENTICATED", "User not authenticated", HttpStatus.UNAUTHORIZED),

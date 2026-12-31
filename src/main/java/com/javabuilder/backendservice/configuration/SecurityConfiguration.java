@@ -41,7 +41,7 @@ public class SecurityConfiguration {
     private String secretKey;
 
     private static final String[] WHITELIST = {
-            "/auth/register", "/swagger-ui/**", "/v3/api-docs/**", "/auth/login", "/auth/refresh", "/error"
+            "/auth/register", "/swagger-ui/**", "/v3/api-docs/**", "/auth/login", "/auth/refresh", "/auth/verify-email/**", "/error"
     };
 
     private final CustomAccessDeniedHandler accessDeniedHandler;

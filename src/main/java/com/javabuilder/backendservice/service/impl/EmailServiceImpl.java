@@ -1,6 +1,7 @@
 package com.javabuilder.backendservice.service.impl;
 
 import com.javabuilder.backendservice.service.EmailService;
+import com.javabuilder.backendservice.service.VerificationEmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +24,11 @@ import java.time.format.DateTimeFormatter;
 public class EmailServiceImpl implements EmailService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+    private final VerificationEmailService verificationEmailService;
 
     @Value("${spring.mail.username}")
     private String sender;
-    
+
     public void sendEmail(String receiveEmail, String subject, String template,
                           Context context) {
         try {
@@ -45,9 +47,12 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendRegistrationEmail(String receiveEmail, String username) {
+    public void sendRegistrationEmail(String receiveEmail) {
+
+        String verificationUrl = verificationEmailService.createVerificationToken(receiveEmail);
+
         Context context = new Context();
-        context.setVariable("username", username);
+        context.setVariable("verificationUrl", verificationUrl);
         sendEmail(receiveEmail, "Registration confirmation", "thymeleaf/register.html", context);
     }
 

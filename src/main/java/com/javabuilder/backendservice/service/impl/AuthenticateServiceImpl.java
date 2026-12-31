@@ -8,15 +8,13 @@ import com.javabuilder.backendservice.dto.response.AuthenticateResponse;
 import com.javabuilder.backendservice.dto.response.GeneratedToken;
 import com.javabuilder.backendservice.dto.response.RefreshTokenResponse;
 import com.javabuilder.backendservice.dto.response.RegisterUserResponse;
-import com.javabuilder.backendservice.entity.RedisToken;
-import com.javabuilder.backendservice.entity.Role;
-import com.javabuilder.backendservice.entity.User;
-import com.javabuilder.backendservice.entity.UserHasRole;
+import com.javabuilder.backendservice.entity.*;
 import com.javabuilder.backendservice.exception.AppException;
 import com.javabuilder.backendservice.exception.ErrorCode;
 import com.javabuilder.backendservice.repository.RedisRepository;
 import com.javabuilder.backendservice.repository.RoleRepository;
 import com.javabuilder.backendservice.repository.UserRepository;
+import com.javabuilder.backendservice.repository.VerificationEmailRepository;
 import com.javabuilder.backendservice.service.AuthenticateService;
 import com.javabuilder.backendservice.service.EmailService;
 import com.javabuilder.backendservice.service.JwtService;
@@ -46,6 +44,7 @@ public class AuthenticateServiceImpl implements AuthenticateService {
     private final RoleRepository roleRepository;
     private final RedisRepository redisRepository;
     private final EmailService emailService;
+    private final VerificationEmailRepository verificationEmailRepository;
 
     @Override
     public AuthenticateResponse authenticate(AuthenticateRequest request) throws JOSEException {
@@ -53,6 +52,12 @@ public class AuthenticateServiceImpl implements AuthenticateService {
                 request.getPassword());
         Authentication authenticate = authenticationManager.authenticate(authentication);
         User user = (User) authenticate.getPrincipal();
+
+        if (!user
+                .getUserStatus()
+                .equals(UserStatus.ACTIVE)) {
+            throw new AppException(ErrorCode.USER_NOT_ACTIVE);
+        }
 
         GeneratedToken generatedAccessToken = jwtService.generateAccessToken(user.getId(), user.getRoles());
         GeneratedToken generateRefreshToken = jwtService.generateRefreshToken(user.getId());
@@ -95,7 +100,7 @@ public class AuthenticateServiceImpl implements AuthenticateService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .displayName(request.getDisplayName())
                 .createdAt(Instant.now())
-                .userStatus(UserStatus.ACTIVE)
+                .userStatus(UserStatus.PENDING)
                 .build();
 
         //Add Default "USER" Role
@@ -113,7 +118,7 @@ public class AuthenticateServiceImpl implements AuthenticateService {
 
         userRepository.save(user);
 
-        emailService.sendRegistrationEmail(user.getEmail(), user.getDisplayName());
+        emailService.sendRegistrationEmail(user.getEmail());
 
         return RegisterUserResponse
                 .builder()
@@ -172,4 +177,25 @@ public class AuthenticateServiceImpl implements AuthenticateService {
         redisRepository.save(redisToken);
     }
 
+    @Override
+    public void verifyEmailToken(String token) {
+        VerificationEmail verificationEmail =
+                verificationEmailRepository
+                        .findByToken(token)
+                        .orElseThrow(() ->
+                                new AppException(ErrorCode.VALIDATION_FAILED));
+        if (verificationEmail
+                .getExpiryDate()
+                .isBefore(Instant.now())) {
+            throw new AppException(ErrorCode.VALIDATION_FAILED);
+        }
+
+        User user = verificationEmail.getUser();
+        if (user
+                .getUserStatus()
+                .equals(UserStatus.PENDING)) {
+            user.setUserStatus(UserStatus.ACTIVE);
+            userRepository.save(user);
+        }
+    }
 }

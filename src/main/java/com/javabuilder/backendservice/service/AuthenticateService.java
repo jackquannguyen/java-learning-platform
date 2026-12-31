@@ -19,4 +19,6 @@ public interface AuthenticateService {
     RefreshTokenResponse refreshToken(String refreshToken) throws JOSEException, ParseException;
 
     void performLogout(String refreshToken) throws ParseException, JOSEException;
+
+    void verifyEmailToken(String token);
 }

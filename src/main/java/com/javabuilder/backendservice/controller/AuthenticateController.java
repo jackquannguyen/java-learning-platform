@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.text.ParseException;
 
@@ -52,6 +53,12 @@ public class AuthenticateController {
                 .message("Register success")
                 .data(data)
                 .build();
+    }
+
+    @GetMapping("/verify-email")
+    public ModelAndView verifyEmail(@RequestParam String token) {
+        authenticateService.verifyEmailToken(token);
+        return new ModelAndView("thymeleaf/email-confirm-success");
     }
 
     @PostMapping("/refresh")
